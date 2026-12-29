@@ -3,6 +3,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import Script from "next/script";
 
 import { MotionProvider } from "@/components/motion-provider";
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site";
@@ -64,6 +65,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} h-full antialiased`}
       >
+        <head>
+          <Script
+            defer
+            data-site="863feezjty"
+            data-cookieless="true"
+            src="https://www.vibemetrics.app/s.js"
+            strategy="afterInteractive"
+          />
+          <script
+            dangerouslySetInnerHTML={{
+              __html:
+                "window.vm=window.vm||function(){(window.vm.q=window.vm.q||[]).push(arguments)};",
+            }}
+          />
+        </head>
         <body className="flex min-h-full flex-col">
           <ThemeProvider
             attribute="class"

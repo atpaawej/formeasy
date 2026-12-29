@@ -35,8 +35,22 @@ const isPublicRoute = createRouteMatcher([
   "/sitemap.xml",
 ]);
 
+const AI_BOT_RE =
+  /GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|MistralAI-User|Meta-ExternalAgent|Meta-ExternalFetcher|Bytespider|CCBot|Amazonbot|DuckAssistBot|cohere-ai|YouBot/i;
+
 // Next.js 16 renamed middleware to proxy. Clerk's clerkMiddleware works here.
-export default clerkMiddleware(async (auth, req) => {
+export default clerkMiddleware(async (auth, req, event) => {
+  const ua = req.headers.get("user-agent") ?? "";
+  if (AI_BOT_RE.test(ua)) {
+    event.waitUntil(
+      fetch("https://www.vibemetrics.app/api/crawl", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ s: "863feezjty", u: req.url, ua }),
+      }).catch(() => {}),
+    );
+  }
+
   if (!isPublicRoute(req)) {
     await auth.protect();
   }
